@@ -146,7 +146,7 @@ button { font: inherit; color: inherit; }
 .hero__foot { display: flex; align-items: flex-end; justify-content: flex-end; gap: 16px; padding-bottom: clamp(20px, 3vw, 36px); }
 .hero__status {
   position: relative; overflow: hidden; isolation: isolate;
-  display: inline-flex; align-items: center; gap: 12px;
+  display: inline-flex; align-items: center;
   padding: clamp(12px, 1.2vw, 18px) clamp(20px, 2vw, 30px); border-radius: 14px;
   font-size: clamp(18px, 1.55vw, 24px); line-height: 1.1; font-weight: 500;
   background: rgba(15, 16, 19, .52);
@@ -168,28 +168,13 @@ button { font: inherit; color: inherit; }
   );
   transform: translate3d(-65%, 0, 0);
 }
-/* Живой пульсирующий лаймовый индикатор готовности */
-.hero__status-dot {
-  position: relative; flex: none; width: 9px; height: 9px; border-radius: 50%;
-  background: var(--lime);
-  box-shadow: 0 0 10px rgba(206, 220, 0, .9);
-}
-.hero__status-dot::after {
-  content: ""; position: absolute; inset: -6px; border-radius: 50%;
-  border: 1.5px solid var(--lime); opacity: 0; transform: scale(.45);
-}
 @media (prefers-reduced-motion: no-preference) {
   .hero__status { animation: statusGlow 3.6s ease-in-out infinite; }
   .hero__status::after { animation: statusSheen 4.4s cubic-bezier(.4, 0, .2, 1) infinite; }
-  .hero__status-dot::after { animation: statusPulse 2.4s cubic-bezier(0, 0, .2, 1) infinite; }
 }
 @keyframes statusSheen {
   0%        { transform: translate3d(-65%, 0, 0); }
   58%, 100% { transform: translate3d(65%, 0, 0); }
-}
-@keyframes statusPulse {
-  0%   { transform: scale(.45); opacity: .9; }
-  75%, 100% { transform: scale(1.65); opacity: 0; }
 }
 @keyframes statusGlow {
   0%, 100% {
@@ -247,8 +232,7 @@ button { font: inherit; color: inherit; }
   .hero__top { padding-top: 24px; }
   .hero__logo img { height: 34px; }
   .hero__foot { position: absolute; right: 0; top: 24px; padding-bottom: 0; width: auto; }
-  .hero__status { font-size: 14px; padding: 9px 13px; border-radius: 10px; gap: 8px; }
-  .hero__status-dot { width: 7px; height: 7px; }
+  .hero__status { font-size: 14px; padding: 9px 13px; border-radius: 10px; }
   .hero__body { align-self: end; padding-block: clamp(120px, 28svh, 340px) max(28px, 5svh); }
   .hero__geo { margin-bottom: 12px; padding: 5px 12px; font-size: 13px; }
   .hero__title { font-size: clamp(19px, 5.4vw, 28px); line-height: 1.1; }
