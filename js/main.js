@@ -3,37 +3,96 @@
   const $ = (s, c) => (c || document).querySelector(s);
   const $$ = (s, c) => Array.from((c || document).querySelectorAll(s));
 
-  /* ---------- Цели: Яндекс Метрика + dataLayer (для GTM) ----------
-     Шаги квиза из кода лендинга недоступны (квиз — iframe на mrqz.me),
-     поэтому quiz_step_1, quiz_step_2 и quiz_form_fill отправляет сам Марквиз:
-     номер счётчика вписывается в панели квиза (Интеграции → Яндекс.Метрика). */
+  const QUIZ_ID = "6b33ac075999e7000fca32a7";
+
+  /* ---------- Цели Яндекс Метрики + dataLayer (для GTM) ----------
+     1) Со стороны страницы отправляются:
+        - quiz_button_click — клик по кнопке «Получить предложение»
+        - quiz_submit       — отправка заявки в квизе (по postMessage finished от фрейма Marquiz)
+     2) Внутренние цели квиза отправляет сам Marquiz в счётчик, указанный в панели квиза
+        (Интеграции → Яндекс Метрика):
+        - marquiz-form   — дошёл до экрана заполнения контактов (контакты в квизе)
+        - marquiz-finish — отправил квиз (основная цель отправки квиза)
+        - marquiz-start, marquiz-step1, marquiz-step2 — старт и вопросы квиза. */
   const GOALS = {
-    ctaClick: "quiz_button_click", // клик по кнопке «Получить предложение»
-    step1: "quiz_step_1",          // прошёл 1 вопрос — настраивается в панели Марквиза
-    step2: "quiz_step_2",          // прошёл 2 вопрос — настраивается в панели Марквиза
-    formFill: "quiz_form_fill",    // заполнил форму квиза — настраивается в панели Марквиза
-    submit: "quiz_submit"          // отправил квиз — по событию finished от iframe (ниже)
+    ctaClick: "quiz_button_click",
+    submit: "quiz_submit"
   };
+
   const goal = name => {
+    if (!name) return;
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ event: name });
-    if (typeof window.ym === "function" && window.YM_ID) window.ym(window.YM_ID, "reachGoal", name);
+    if (typeof window.ym === "function" && window.YM_ID) {
+      window.ym(window.YM_ID, "reachGoal", name);
+    }
   };
+
   $$('a[href="#quiz"]').forEach(el => el.addEventListener("click", () => goal(GOALS.ctaClick)));
 
-  /* ---------- Квиз Марквиз: события и высота iframe ----------
-     Квиз шлёт родителю postMessage: {id, action:"loaded"},
-     {action:"setHeight", id, height} при смене высоты контента и
-     {action:"finished", id} после отправки заявки. */
-  const quizFrame = $("#marquiz"), QUIZ_ID = "6b33ac075999e7000fca32a7";
+  /* ---------- Встроенный квиз Marquiz + запасной iframe ----------
+     На хостинге квиз монтирует официальный виджет script.marquiz.ru/v2.js
+     (пробрасывает UTM-метки, _ym_uid Метрики, cookies и referrer).
+     При открытии из локальной папки (file://) или если скрипт заблокирован за 6 с —
+     вставляем прямой iframe, чтобы квиз гарантированно открылся. */
+  const frameBox = $("#quizFrame");
+  const isFile = location.protocol === "file:";
+  const mountFallbackIframe = () => {
+    if (!frameBox || frameBox.classList.contains("is-ready")) return;
+    Array.from(frameBox.children).forEach(n => {
+      if (!n.classList.contains("quiz__wait")) n.remove();
+    });
+    const extra = isFile ? location.search : (location.search ? location.search + "&" : "?") + "href=" + encodeURIComponent(location.href);
+    const src = "https://quiz.marquiz.ru/" + QUIZ_ID + (extra ? (extra.startsWith("?") ? extra : "?" + extra) : "") + (extra ? "&" : "?") + "mode=inline";
+    frameBox.insertAdjacentHTML(
+      "afterbegin",
+      '<iframe class="quiz__marquiz" id="marquiz" src="' + src + '" title="Квиз: получите подборку топовых квартир за два вопроса" loading="lazy" allow="autoplay; clipboard-write"></iframe>'
+    );
+    frameBox.classList.add("is-ready");
+  };
+
+  if (frameBox) {
+    if (isFile) {
+      mountFallbackIframe();
+    } else if ("MutationObserver" in window) {
+      const checkReady = () => {
+        if (frameBox.querySelector("iframe")) {
+          frameBox.classList.add("is-ready");
+          return true;
+        }
+        return false;
+      };
+      if (!checkReady()) {
+        const mo = new MutationObserver(() => {
+          if (checkReady()) mo.disconnect();
+        });
+        mo.observe(frameBox, { childList: true, subtree: true });
+        setTimeout(() => {
+          mo.disconnect();
+          if (!frameBox.classList.contains("is-ready")) mountFallbackIframe();
+        }, 6000);
+      }
+    }
+  }
+
+  /* ---------- События postMessage от фрейма Marquiz ---------- */
+  let submitSent = false;
   addEventListener("message", e => {
-    if (!quizFrame || e.origin !== "https://mrqz.me") return;
+    if (!/^https:\/\/(mrqz\.me|quiz\.marquiz\.ru)$/.test(e.origin)) return;
     let d = e.data;
-    if (typeof d === "string") { try { d = JSON.parse(d); } catch { return; } }
+    if (typeof d === "string") {
+      try { d = JSON.parse(d); } catch { return; }
+    }
     if (!d || d.id !== QUIZ_ID) return;
-    if (d.action === "finished") goal(GOALS.submit);
+    if (d.action === "finished" && !submitSent) {
+      submitSent = true;
+      goal(GOALS.submit);
+    }
     if (d.action === "setHeight" && d.height) {
-      quizFrame.style.height = Math.min(Math.max(d.height, 360), 1200) + "px";
+      const fallbackIframe = $("#marquiz");
+      if (fallbackIframe) {
+        fallbackIframe.style.height = Math.min(Math.max(d.height, 360), 1200) + "px";
+      }
     }
   });
 
@@ -54,6 +113,7 @@
     items.forEach(el => el.classList.add("is-in"));
   }
 
+  /* ---------- Фиксированная шапка и мобильная плашка ---------- */
   const bar = $("#bar"), dock = $("#dock");
   const nav = () => {
     const past = $(".hero").getBoundingClientRect().bottom <= 64;
@@ -67,7 +127,7 @@
   addEventListener("resize", nav);
   nav();
 
-  /* ---------- Видео: само стартует без звука, когда блок на экране; на телефоне лёгкая версия ---------- */
+  /* ---------- Видео: автозапуск без звука рядом с экраном ---------- */
   const video = $("#video"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (video && !calm && "IntersectionObserver" in window) {
     video.muted = true;

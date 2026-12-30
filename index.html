@@ -13,10 +13,13 @@
 <link rel="preload" href="fonts/muller-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/mullernext-expanded-extrabold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="img/hero.webp" as="image">
-<link rel="stylesheet" href="css/main.css?v=3">
-<!-- Яндекс Метрика. Для запуска впишите номер счётчика в YM_ID.
-     Цели: quiz_button_click и quiz_submit отправляет js/main.js;
-     quiz_step_1, quiz_step_2, quiz_form_fill настраиваются в панели Марквиза. -->
+<link rel="stylesheet" href="css/main.css?v=4">
+<!-- =================== ЯНДЕКС МЕТРИКА ===================
+     Перед запуском впишите номер счётчика в двух местах:
+     1) window.YM_ID ниже (вместо 0);
+     2) <noscript> сразу после открывающего <body> (вместо НОМЕР_СЧЁТЧИКА).
+     Также укажите этот же номер счётчика в настройках квиза Marquiz (6b33ac075999e7000fca32a7 → Интеграции → Яндекс Метрика),
+     чтобы передавались цели квиза: marquiz-form (контакты) и marquiz-finish (отправка квиза). Подробнее — в Подключение.txt. -->
 <script>
 window.YM_ID = 0; // ← НОМЕР СЧЁТЧИКА МЕТРИКИ, например 12345678
 if (window.YM_ID) {
@@ -28,9 +31,13 @@ if (window.YM_ID) {
   ym(window.YM_ID, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });
 }
 </script>
-<!-- /Яндекс Метрика -->
+<!-- /ЯНДЕКС МЕТРИКА -->
+
+<!-- Место для дополнительных интеграций в <head> (GTM, Calltouch, пиксели ВК и др.) -->
+<!-- /Дополнительные интеграции -->
 </head>
 <body>
+<noscript><div><img src="https://mc.yandex.ru/watch/НОМЕР_СЧЁТЧИКА" style="position:absolute; left:-9999px;" alt=""></div></noscript>
 <a class="skip" href="#why">К содержанию</a>
 
 <!-- Шапка: появляется после первого экрана -->
@@ -114,13 +121,9 @@ if (window.YM_ID) {
         </ol>
       </div>
       <div class="quiz__frame" id="quizFrame" data-fade>
-        <iframe class="quiz__marquiz" id="marquiz" data-src="https://mrqz.me/6b33ac075999e7000fca32a7"
-                title="Квиз: получите подборку топовых квартир за два вопроса" loading="lazy" allow="autoplay"></iframe>
+        <div data-marquiz-id="6b33ac075999e7000fca32a7"></div>
+        <div class="quiz__wait"><span class="spinner" aria-hidden="true"></span>Загружаем подбор…</div>
       </div>
-      <script>
-      // utm-метки страницы пробрасываем в квиз, чтобы заявки приходили с источником
-      (function(){var f=document.getElementById("marquiz");f.src=f.dataset.src+location.search})();
-      </script>
     </div>
   </section>
 
@@ -166,6 +169,22 @@ if (window.YM_ID) {
 <!-- Мобильная кнопка -->
 <div class="dock" id="dock"><a class="btn btn--lime" href="#quiz">Получить предложение</a></div>
 
-<script src="js/main.js"></script>
+<!-- Marquiz: квиз mrqz.me/6b33ac075999e7000fca32a7 (пробрасывает UTM, _ym_uid и cookies аналитики в квиз и CRM) -->
+<script>
+(function(w, d, s, o){
+  var j = d.createElement(s); j.async = true; j.src = "https://script.marquiz.ru/v2.js"; j.onload = function() {
+    if (document.readyState !== "loading") Marquiz.init(o);
+    else document.addEventListener("DOMContentLoaded", function() { Marquiz.init(o); });
+  };
+  d.head.insertBefore(j, d.head.firstElementChild);
+})(window, document, "script", {
+  host: "https://quiz.marquiz.ru", region: "ru", id: "6b33ac075999e7000fca32a7",
+  autoOpen: false, autoOpenFreq: "once", openOnExit: false, disableOnMobile: false
+});
+if (location.protocol !== "file:") (function(t, p) {
+  window.Marquiz ? Marquiz.add([t, p]) : document.addEventListener("marquizLoaded", function() { Marquiz.add([t, p]); });
+})("Inline", { id: "6b33ac075999e7000fca32a7", buttonText: "Получить предложение", bgColor: "#CEDC00", textColor: "#0B0B0C", rounded: true, blicked: false, buttonOnMobile: false });
+</script>
+<script src="js/main.js?v=2"></script>
 </body>
 </html>
