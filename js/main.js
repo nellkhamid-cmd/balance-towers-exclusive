@@ -21,27 +21,21 @@
   };
   $$('a[href="#quiz"]').forEach(el => el.addEventListener("click", () => goal(GOALS.ctaClick)));
 
-  /* ---------- Квиз Марквиз: переключение с заглушки, события и высота iframe ----------
-     Впишите ID нового квиза в window.MARQUIZ_ID в index.html — заглушка скроется,
-     а UTM-метки страницы автоматически пробросятся в URL квиза. */
-  const quizFrame = $("#marquiz");
-  const quizStub = $("#quizStub");
-  const QUIZ_ID = typeof window.MARQUIZ_ID === "string" ? window.MARQUIZ_ID.trim() : "";
-  if (quizFrame && QUIZ_ID) {
-    if (quizStub) quizStub.hidden = true;
-    quizFrame.hidden = false;
-    quizFrame.src = "https://mrqz.me/" + encodeURIComponent(QUIZ_ID) + location.search;
-    addEventListener("message", e => {
-      if (e.origin !== "https://mrqz.me") return;
-      let d = e.data;
-      if (typeof d === "string") { try { d = JSON.parse(d); } catch { return; } }
-      if (!d || d.id !== QUIZ_ID) return;
-      if (d.action === "finished") goal(GOALS.submit);
-      if (d.action === "setHeight" && d.height) {
-        quizFrame.style.height = Math.min(Math.max(d.height, 360), 1200) + "px";
-      }
-    });
-  }
+  /* ---------- Квиз Марквиз: события и высота iframe ----------
+     Квиз шлёт родителю postMessage: {id, action:"loaded"},
+     {action:"setHeight", id, height} при смене высоты контента и
+     {action:"finished", id} после отправки заявки. */
+  const quizFrame = $("#marquiz"), QUIZ_ID = "6b33ac075999e7000fca32a7";
+  addEventListener("message", e => {
+    if (!quizFrame || e.origin !== "https://mrqz.me") return;
+    let d = e.data;
+    if (typeof d === "string") { try { d = JSON.parse(d); } catch { return; } }
+    if (!d || d.id !== QUIZ_ID) return;
+    if (d.action === "finished") goal(GOALS.submit);
+    if (d.action === "setHeight" && d.height) {
+      quizFrame.style.height = Math.min(Math.max(d.height, 360), 1200) + "px";
+    }
+  });
 
   /* ---------- Мягкое появление при прокрутке ---------- */
   const items = $$("[data-fade]");

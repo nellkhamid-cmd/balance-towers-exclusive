@@ -14,12 +14,11 @@
 <link rel="preload" href="fonts/mullernext-expanded-extrabold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="img/hero.webp" as="image">
 <link rel="stylesheet" href="css/main.css">
-<!-- Яндекс Метрика и интеграция Marquiz.
-     1) Для запуска Метрики впишите номер счётчика в window.YM_ID.
-     2) Для подключения нового квиза Marquiz впишите его ID в window.MARQUIZ_ID (заглушка заменится автоматически). -->
+<!-- Яндекс Метрика. Для запуска впишите номер счётчика в YM_ID.
+     Цели: quiz_button_click и quiz_submit отправляет js/main.js;
+     quiz_step_1, quiz_step_2, quiz_form_fill настраиваются в панели Марквиза. -->
 <script>
 window.YM_ID = 0; // ← НОМЕР СЧЁТЧИКА МЕТРИКИ, например 12345678
-window.MARQUIZ_ID = ""; // ← ID НОВОГО КВИЗА MARQUIZ, например "6b191db9c08aa5000fef2c6d"
 if (window.YM_ID) {
   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
   m[i].l=1*new Date();
@@ -117,15 +116,13 @@ if (window.YM_ID) {
         </ol>
       </div>
       <div class="quiz__frame" id="quizFrame" data-fade>
-        <!-- Заглушка до интеграции нового квиза Marquiz (скроется автоматически при заполнении window.MARQUIZ_ID) -->
-        <div class="quiz__stub" id="quizStub">
-          <span class="quiz__stub-badge">Квиз • 2 вопроса</span>
-          <p class="quiz__stub-title">Здесь будет встроен квиз Marquiz</p>
-          <p class="quiz__stub-desc">Блок готов к интеграции: укажите идентификатор нового квиза в&nbsp;<code>window.MARQUIZ_ID</code> в&nbsp;<code>index.html</code> — UTM-метки, автовысота и&nbsp;цели Метрики подключатся автоматически.</p>
-        </div>
-        <iframe class="quiz__marquiz" id="marquiz"
-                title="Квиз: получите подборку топовых квартир за два вопроса" loading="lazy" allow="autoplay" hidden></iframe>
+        <iframe class="quiz__marquiz" id="marquiz" data-src="https://mrqz.me/6b33ac075999e7000fca32a7"
+                title="Квиз: получите подборку топовых квартир за два вопроса" loading="lazy" allow="autoplay"></iframe>
       </div>
+      <script>
+      // utm-метки страницы пробрасываем в квиз, чтобы заявки приходили с источником
+      (function(){var f=document.getElementById("marquiz");f.src=f.dataset.src+location.search})();
+      </script>
     </div>
   </section>
 
